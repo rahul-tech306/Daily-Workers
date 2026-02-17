@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Worker Registration</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f9eb98;
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 500px;
+            margin: auto;
+            padding: 25px;
+            background-color: #fdfcf9;
+            border-radius: 12px;
+            box-shadow: 0px 5px 10px rgba(0, 0, 0, 0.15);
+            text-align: center;
+        }
+        h2 {
+            color: #5a4a42;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-items: center;
+        }
+        input, button {
+            width: 90%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+        input:focus {
+            border-color: #0c0c0c;
+            outline: none;
+        }
+        button {
+            background-color: #d4a373;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        button:hover {
+            background-color: #e47c37;
+        }
+        .photo-container {
+            margin: 15px auto;
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 3px solid #000000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #f0e6d2;
+        }
+        .photo-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    </style>
+</head>
+<body>
+    <h2>Worker Registration</h2>
+    <div class="container">
+        <form id="workerForm" enctype="multipart/form-data">
+            <div class="form-group">
+                <label for="photo">Upload Photo:</label>
+                <div class="photo-container" id="photo-preview">
+                    <img src="" id="photo-img">
+                </div>
+                <input type="file" id="photo" name="photo" accept="image/*" onchange="previewPhoto()" required>
+                <input type="text" name="name" placeholder="Full Name" required>
+                <input type="text" name="age" placeholder="Age" required>
+                <input type="text" name="experience" placeholder="Experience (Years)" required>
+                <input type="text" name="phone" placeholder="Phone" required>
+                <input type="text" name="address" placeholder="H.NO,Street" required>
+                <input type="text" name="city" placeholder="City or Village" required>
+                <input type="text" name="state" placeholder="State" required>
+                <button type="submit">Save</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        function getQueryParam(name) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(name);
+        }
+
+        function previewPhoto() {
+            const file = document.getElementById('photo').files[0];
+            const preview = document.getElementById('photo-img');
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    preview.src = event.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        document.getElementById("workerForm").addEventListener("submit", async function(event) {
+            event.preventDefault();
+            
+            const category = getQueryParam("category");
+            if (!category) {
+                alert("Category not found!");
+                return;
+            }
+
+            const formData = new FormData(this);
+            formData.append("category", category);
+
+            const response = await fetch("/register", {
+                method: "POST",
+                body: formData
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                alert(result.message);
+
+                // Store worker data locally
+                const workerData = {
+                    name: formData.get("name"),
+                    age: formData.get("age"),
+                    experience: formData.get("experience"),
+                    phone: formData.get("phone"),
+                    address: formData.get("address"),
+                    city: formData.get("city"),
+                    state: formData.get("state"),
+                    category: category,
+                    photo: formData.get("photo") ? URL.createObjectURL(formData.get("photo")) : null
+                };
+
+                localStorage.setItem("worker", JSON.stringify(workerData));
+
+                // Redirect to worker dashboard
+                window.location.href = "workerdash.html";
+            } else {
+                alert(result.error);
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Worker Dashboard</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #feee96;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .profile-container {
+            max-width: 800px;
+            margin: 50px auto;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+        }
+        .profile-header {
+            background-color: #5a4a42;
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+        .profile-content {
+            padding: 40px;
+        }
+        .profile-photo-container {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 30px;
+        }
+        .profile-photo {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #feee96;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+        }
+        .photo-edit-btn {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background-color: #5a4a42;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .photo-edit-btn:hover {
+            background-color: #4a3a32;
+            transform: scale(1.1);
+        }
+        .info-label {
+            font-weight: bold;
+            color: #5a4a42;
+            font-size: 1.1em;
+        }
+        .info-value {
+            color: #333;
+            font-size: 1.1em;
+            padding: 5px 0;
+        }
+        .category-badge {
+            background-color: #5a4a42;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            display: inline-block;
+            margin-top: 5px;
+            font-size: 1.1em;
+        }
+        .action-buttons {
+            margin-top: 30px;
+            text-align: center;
+        }
+        .btn {
+            padding: 10px 25px;
+            font-size: 1.1em;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+        }
+        .btn-primary {
+            background-color: #5a4a42;
+            border-color: #5a4a42;
+            margin-right: 15px;
+        }
+        .btn-primary:hover {
+            background-color: #4a3a32;
+            transform: translateY(-2px);
+        }
+        .btn-danger:hover {
+            transform: translateY(-2px);
+        }
+        .edit-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background-color: #feee96;
+            color: #5a4a42;
+            border: none;
+            border-radius: 25px;
+            padding: 10px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+        .edit-btn:hover {
+            background-color: #f8e576;
+            transform: translateY(-2px);
+        }
+        .edit-btn i {
+            margin-right: 5px;
+        }
+        .form-control {
+            border-radius: 10px;
+            padding: 10px 15px;
+            margin-bottom: 10px;
+        }
+        #photoInput {
+            display: none;
+        }
+        .stats-container {
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 30px;
+        }
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+        }
+        .stat-number {
+            font-size: 1.8em;
+            color: #5a4a42;
+            font-weight: bold;
+        }
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+        }
+        .edit-form {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+        }
+        .edit-form.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="profileContainer">
+        <div class="profile-container">
+            <div class="profile-header">
+                <h2><i class="fas fa-user-circle"></i> Worker Dashboard</h2>
+                <button class="edit-btn" onclick="toggleEditMode()">
+                    <i class="fas fa-edit"></i> Edit Profile
+                </button>
+            </div>
+            <div class="profile-content">
+                <div class="profile-photo-container">
+                    <img src="https://via.placeholder.com/200?text=No+Photo" alt="Profile Photo" class="profile-photo" id="workerPhoto">
+                    <button class="photo-edit-btn" onclick="document.getElementById('photoInput').click()">
+                        <i class="fas fa-camera"></i>
+                    </button>
+                    <input type="file" id="photoInput" accept="image/*" onchange="handlePhotoUpload(event)">
+                </div>
+
+                <div class="row profile-info" id="displayInfo">
+                    <div class="col-md-6">
+                        <p><span class="info-label">Name:</span> <span id="workerName" class="info-value"></span></p>
+                        <p><span class="info-label">Age:</span> <span id="workerAge" class="info-value"></span></p>
+                        <p><span class="info-label">Experience:</span> <span id="workerExperience" class="info-value"></span></p>
+                        <p><span class="info-label">Phone:</span> <span id="workerPhone" class="info-value"></span></p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><span class="info-label">Address:</span> <span id="workerAddress" class="info-value"></span></p>
+                        <p><span class="info-label">City:</span> <span id="workerCity" class="info-value"></span></p>
+                        <p><span class="info-label">State:</span> <span id="workerState" class="info-value"></span></p>
+                        <p><span class="info-label">Category:</span> <span id="workerCategory" class="category-badge"></span></p>
+                    </div>
+                </div>
+
+                <div class="edit-form" id="editForm">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Name</label>
+                                <input type="text" class="form-control" id="editName">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Age</label>
+                                <input type="number" class="form-control" id="editAge">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Experience</label>
+                                <input type="text" class="form-control" id="editExperience">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Address</label>
+                                <input type="text" class="form-control" id="editAddress">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">City</label>
+                                <input type="text" class="form-control" id="editCity">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">State</label>
+                                <input type="text" class="form-control" id="editState">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <button class="btn btn-primary" onclick="saveChanges()">Save Changes</button>
+                        <button class="btn btn-danger" onclick="toggleEditMode()">Cancel</button>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button id="logoutBtn" class="btn btn-danger">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentWorker = null;
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const workerData = localStorage.getItem('worker');
+
+            if (workerData) {
+                currentWorker = JSON.parse(workerData);
+                console.log("Stored Worker Data:", currentWorker);
+                displayWorkerData(currentWorker);
+            } else {
+                const urlParams = new URLSearchParams(window.location.search);
+                const phone = urlParams.get('phone');
+
+                if (phone) {
+                    fetchWorkerProfile(phone);
+                } else {
+                    alert('No worker data available. Please register first.');
+                    window.location.href = '/';
+                }
+            }
+
+            document.getElementById('logoutBtn').addEventListener('click', function () {
+                localStorage.removeItem('worker');
+                sessionStorage.removeItem('worker');
+                alert('You have been logged out successfully.');
+                window.location.href = '/';
+            });
+        });
+
+        function fetchWorkerProfile(phone) {
+            fetch(`/worker-by-phone/${phone}`)
+                .then(response => response.json())
+                .then(data => {
+                    console.log("Fetched Worker Data:", data);
+
+                    if (data.success && data.worker) {
+                        currentWorker = data.worker;
+                        localStorage.setItem('worker', JSON.stringify(currentWorker));
+                        displayWorkerData(currentWorker);
+                    } else {
+                        alert(data.message || 'Worker not found with this phone number');
+                        window.location.href = '/';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('An error occurred. Please try again.');
+                    window.location.href = '/';
+                });
+        }
+
+        function displayWorkerData(worker) {
+            document.getElementById('workerName').textContent = worker.name || 'N/A';
+            document.getElementById('workerAge').textContent = worker.age || 'N/A';
+            document.getElementById('workerExperience').textContent = worker.experience || 'N/A';
+            document.getElementById('workerPhone').textContent = worker.phone || 'N/A';
+            document.getElementById('workerAddress').textContent = worker.address || 'N/A';
+            document.getElementById('workerCity').textContent = worker.city || 'N/A';
+            document.getElementById('workerState').textContent = worker.state || 'N/A';
+            document.getElementById('workerCategory').textContent = worker.category || 'N/A';
+            
+            // Update edit form fields
+            document.getElementById('editName').value = worker.name || '';
+            document.getElementById('editAge').value = worker.age || '';
+            document.getElementById('editExperience').value = worker.experience || '';
+            document.getElementById('editAddress').value = worker.address || '';
+            document.getElementById('editCity').value = worker.city || '';
+            document.getElementById('editState').value = worker.state || '';
+            
+            const photoElement = document.getElementById('workerPhoto');
+            if (worker.photo) {
+                if (worker.photo.startsWith('http')) {
+                    photoElement.src = worker.photo;
+                } else {
+                    photoElement.src = worker.photo;
+                }
+            } else {
+                photoElement.src = 'https://via.placeholder.com/200?text=No+Photo';
+            }
+
+            if (worker.totalJobs) {
+                document.getElementById('totalJobs').textContent = worker.totalJobs;
+            }
+        }
+
+        function toggleEditMode() {
+            const editForm = document.getElementById('editForm');
+            editForm.classList.toggle('active');
+        }
+
+        function saveChanges() {
+            const updatedData = {
+                phone: currentWorker.phone,
+                name: document.getElementById('editName').value,
+                age: document.getElementById('editAge').value,
+                experience: document.getElementById('editExperience').value,
+                address: document.getElementById('editAddress').value,
+                city: document.getElementById('editCity').value,
+                state: document.getElementById('editState').value
+            };
+
+            fetch('/update-worker', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(updatedData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    currentWorker = { ...currentWorker, ...updatedData };
+                    localStorage.setItem('worker', JSON.stringify(currentWorker));
+                    displayWorkerData(currentWorker);
+                    toggleEditMode();
+                    alert('Profile updated successfully!');
+                } else {
+                    alert('Failed to update profile. Please try again.');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while updating the profile.');
+            });
+        }
+
+        function handlePhotoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('photo', file);
+            formData.append('phone', currentWorker.phone);
+
+            fetch('/upload-photo', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    currentWorker.photo = data.photoPath;
+                    localStorage.setItem('worker', JSON.stringify(currentWorker));
+                    displayWorkerData(currentWorker);
+                    alert('Photo uploaded successfully!');
+                } else {
+                    alert('Failed to upload photo. Please try again.');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while uploading the photo.');
+            });
+        }
+    async function deleteWorker(workerId) {
+    try {
+        const response = await fetch(`/delete-worker/${workerId}`, {
+            method: "DELETE",
+        });
+
+        const result = await response.json();
+        if (result.success) {
+            alert("Worker deleted successfully!");
+            location.reload();
+        } else {
+            alert("Error: " + result.error);
+        }
+    } catch (error) {
+        console.error("Error deleting worker:", error);
+        alert("Server error.");
+    }
+}
+
+    </script>
+</body>
+</html>

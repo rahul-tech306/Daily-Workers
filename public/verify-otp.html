@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify OTP</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f9eb98;
+        }
+        .container {
+            max-width: 400px;
+            margin: 50px auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+        h1 {
+            color: #5a4a42;
+        }
+        .form-group {
+            margin-bottom: 12px;
+            text-align: left;
+        }
+        label {
+            font-weight: bold;
+            color: #555;
+        }
+        input {
+            width: 90%;
+            padding: 10px;
+            border: 2px solid #0a0a0a;
+            border-radius: 8px;
+            font-size: 16px;
+            text-align: left;
+        }
+        button {
+            background-color: #5a4a42;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+            transition: background 0.3s;
+            margin-top: 10px;
+        }
+        .error {
+            color: red;
+            margin-top: 5px;
+        }
+        .success {
+            color: green;
+            margin-top: 5px;
+        }
+        .timer {
+            margin-top: 10px;
+            font-size: 14px;
+            color: #5a4a42;
+        }
+        .resend {
+            background-color: transparent;
+            color: #e0962f;
+            border: 2px solid  #e0962f;
+            margin-top: 10px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .resend:disabled {
+            color: #999;
+            border-color: #999;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Verification</h1>
+        <div class="form-group">
+            <label for="phone">Phone Number</label>
+            <input type="tel" id="phone" placeholder="Enter you Number" >
+        </div>
+        <div class="form-group">
+            <label for="otp">Enter 4-digit OTP</label>
+            <input type="text" id="otp" placeholder="Enter OTP" maxlength="4">
+        </div>
+        <div class="timer" id="timer">Time remaining: 1:00</div>
+        <div class="error" id="error-message"></div>
+        <div class="success" id="success-message"></div>
+        <button id="verify-btn">Verify OTP</button>
+        <button id="resend-btn" class="resend" disabled>Resend OTP</button>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const phoneInput = document.getElementById('phone');
+            const otpInput = document.getElementById('otp');
+            const verifyBtn = document.getElementById('verify-btn');
+            const resendBtn = document.getElementById('resend-btn');
+            const errorMessage = document.getElementById('error-message');
+            const successMessage = document.getElementById('success-message');
+            const timerElement = document.getElementById('timer');
+            
+            const urlParams = new URLSearchParams(window.location.search);
+            const phone = urlParams.get('phone');
+            if (phone) {
+                phoneInput.value = phone;
+            } else {
+                errorMessage.textContent = 'Phone number not provided';
+                verifyBtn.disabled = true;
+                resendBtn.disabled = true;
+            }
+            
+            let timeLeft = 60;
+            let timerId;
+            
+            function startTimer() {
+                resendBtn.disabled = true;
+                timeLeft = 60;
+                updateTimerDisplay();
+                timerId = setInterval(() => {
+                    timeLeft--;
+                    updateTimerDisplay();
+                    if (timeLeft <= 0) {
+                        clearInterval(timerId);
+                        resendBtn.disabled = false;
+                        timerElement.textContent = "Time expired! Request a new OTP.";
+                    }
+                }, 1000);
+            }
+            
+            function updateTimerDisplay() {
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                timerElement.textContent = `Time remaining: ${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+            }
+            
+            startTimer();
+            
+            verifyBtn.addEventListener('click', function() {
+                errorMessage.textContent = '';
+                successMessage.textContent = '';
+                const otp = otpInput.value.trim();
+                if (!otp || otp.length !== 4 || isNaN(otp)) {
+                    errorMessage.textContent = 'Invalid OTP. Please enter a 4-digit number.';
+                    return;
+                }
+                successMessage.textContent = 'OTP Verified Successfully!';
+            });
+            
+            resendBtn.addEventListener('click', function() {
+                successMessage.textContent = 'New OTP Sent';
+                startTimer();
+            });
+        });
+    </script>
+</body>
+</html>

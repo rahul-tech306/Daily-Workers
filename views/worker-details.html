@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Worker Details</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background:#fbfaf9;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    /* Single Container for Header + Content */
+    .worker-container {
+      max-width: 500px;
+      width: 90%;
+      background: rgb(255, 243, 178);
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0px 10px 20px rgba(0, 0, 0, 0.2);
+      border: 1px solid #5a4a42;
+    }
+
+    /* Header inside the same container */
+    .worker-header {  
+      background: rgba(90, 74, 66, 0.95);
+      color: white;
+      padding: 20px;
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: 600;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .worker-card {
+      padding: 25px;
+      text-align: left;
+    }
+
+    .worker-photo {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      border: 2px solid #5a4a42;
+      object-fit: cover;
+      display: block;
+      margin: 15px auto;
+    }
+
+    p {
+      margin: 12px 0;
+      font-size: 18px;
+      font-weight: 600;
+      color: #333;
+    }
+
+    strong {
+      font-weight: 700;
+      color: #5a4a42;
+    }
+
+    .worker-category {
+      background-color: #5a4a42;
+      padding: 8px 15px;
+      border-radius: 8px;
+      font-size: 20px;
+      font-weight: 700;
+      display: inline-block;
+      margin-top: 10px;
+      color: #f7f7f6;
+    }
+
+    .back-btn {
+      display: block;
+      width: 100%;
+      margin-top: 20px;
+      background-color: #fa0505;
+      color: white;
+      border: none;
+      padding: 15px;
+      font-size: 18px;
+      font-weight: bold;
+      border-radius: 12px;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.3s, transform 0.2s;
+    }
+
+    .back-btn:hover {
+      background-color: #d90404;
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="worker-container">
+    <div class="worker-header">Worker Details</div>
+    <div class="worker-card">
+      <div id="workerDetails">
+        <p>Loading worker details...</p>
+      </div>
+      <button class="back-btn" onclick="goBack()">Back</button>
+    </div>
+  </div>
+
+  <script>
+    function goBack() {
+      window.history.back();
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const workerId = params.get('id');
+
+    if (!workerId) {
+      document.getElementById("workerDetails").innerHTML = "<p>Worker ID not found!</p>";
+    } else {
+      fetch(`/worker/${workerId}`)
+        .then(response => response.json())
+        .then(data => {
+          if (!data.success || !data.worker) {
+            document.getElementById("workerDetails").innerHTML = "<p>Worker details not found!</p>";
+          } else {
+            const worker = data.worker;
+            const photoUrl = worker.photo || "https://via.placeholder.com/150";
+
+            document.getElementById("workerDetails").innerHTML = `
+              <img class="worker-photo" src="${photoUrl}" alt="${worker.name}">
+              <p><strong>Category:</strong> <span class="worker-category">${worker.category || "Not Mentioned"}</span></p>
+              <p><strong>Name:</strong> ${worker.name}</p>
+              <p><strong>Age:</strong> ${worker.age || "Not Available"}</p>
+              <p><strong>Address:</strong> ${worker.address || "Not Available"}</p>
+              <p><strong>City:</strong> ${worker.city || "Not Available"}</p>
+              <p><strong>Contact:</strong> ${worker.phone || "Not Available"}</p>
+              <p><strong>Experience:</strong> ${worker.experience || "Not Mentioned"}</p>
+            `;
+          }
+        })
+        .catch(err => {
+          document.getElementById("workerDetails").innerHTML = `<p>Error fetching details: ${err.message}</p>`;
+        });
+    }
+  </script>
+
+</body>
+</html>

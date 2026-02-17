@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Support & Referral</title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      background: #feee96;
+      padding: 20px;
+      color: #5a4a42;
+      text-align: center;
+    }
+    h1 {
+      color: #5a4a42;
+      margin-bottom: 20px;
+    }
+    .section {
+      padding: 20px;
+      margin: 20px 0;
+      border-radius: 15px;
+      box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.2);
+    }
+    .share-section {
+      background: linear-gradient(90deg, #5a4a42, #7d6552);
+      color: white;
+    }
+    .support-section {
+      background: rgba(255, 156, 43, 0.949);
+      color: #5a4a42;
+    }
+    .whatsapp-section {
+      background: linear-gradient(90deg, #25D366, #40e581);
+      color: white;
+    }
+    .contact-info p {
+      font-size: 18px;
+      padding: 10px;
+      border-radius: 8px;
+    }
+    .btn {
+      display: inline-block;
+      padding: 12px 20px;
+      font-size: 16px;
+      font-weight: bold;
+      color: rgb(17, 16, 16);
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+      text-decoration: none;
+      margin-top: 10px;
+    }
+    .btn:hover {
+      transform: scale(1.05);
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Support & Referral</h1>
+
+  <div class="section share-section">
+    <h3>📤 Share With Your Friends</h3>
+    <button class="btn" id="shareButton">Share Now</button>
+  </div>
+
+  <div class="section support-section">
+    <h3>📞 Customer Support</h3>
+    <p><strong>Phone:</strong> <a href="tel:+918247715899" style="color: white;">+91 8247715899</a></p>
+    <p><strong>Email:</strong> <a href="mailto:vennurahul1@gmail.com" style="color: white;">vennurahul1@gmail.com</a></p>
+  </div>
+
+  <div class="section whatsapp-section">
+    <h3>💬 WhatsApp Support</h3>
+    <button class="btn" onclick="openWhatsApp()">Chat on WhatsApp</button>
+  </div>
+
+  <script>
+    function openWhatsApp() {
+      window.location.href = "https://wa.me/918247715899?text=Hello, I need support!";
+    }
+
+    document.getElementById("shareButton").addEventListener("click", async () => {
+        if (navigator.share) {
+            try {
+                await navigator.share({
+                    title: "Daily Workers",
+                    text: "Check out this amazing platform to find daily workers!",
+                    url: window.location.href
+                });
+                console.log("✅ Shared successfully!");
+            } catch (error) {
+                console.error("❌ Error sharing:", error);
+            }
+        } else {
+            alert("Sharing is not supported on this browser.");
+        }
+    });
+  </script>
+
+</body>
+</html>

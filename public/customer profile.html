@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Registration</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f9eb98;
+            text-align: center;
+            padding: 20px;
+            position: relative;
+        }
+        .container {
+            max-width: 400px;
+            margin: auto;
+            padding: 20px;
+            background-color: #fcfcfc;
+            border-radius: 12px;
+            box-shadow: 0px 5px 10px rgba(0, 0, 0, 0.15);
+        }
+        input, button {
+            width: 90%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+        button {
+            background-color: #e47c37;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .photo-preview {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            overflow: hidden;
+            margin: auto;
+            border: 3px solid #d4a373;
+        }
+        .photo-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .edit-btn {
+            display: none;
+            background-color: #ff9800;
+        }
+        /* Logout button styling */
+        .logout-btn {
+    position: absolute;
+    top: 40px;
+    right: 20px;
+    width: 100px;
+    background-color: #d9534f;
+    color: white;
+    border: none;
+    padding: 8px 15px; /* Reduced size */
+    font-size: 20px; /* Smaller font */
+    cursor: pointer;
+    border-radius: 4px;
+}
+.logout-btn:hover {
+    background-color: #c9302c;
+}
+
+    </style>
+</head>
+<body>
+    
+    <h2>Profile</h2>
+    <button id="logout-btn" class="logout-btn">Logout</button>
+
+    <div class="container">
+        <form id="customerForm">
+            <label for="photo">Upload Photo:</label>
+            <div class="photo-preview">
+                <img id="photo-preview" src="">
+            </div>
+            <input type="file" id="photo" name="photo" accept="image/*" onchange="previewPhoto()" required>
+
+            <input type="text" id="name" name="name" placeholder="Full Name" required>
+            <input type="email" id="email" name="email" placeholder="Email" required>
+            <input type="text" id="phone" name="phone" placeholder="Phone Number" required>
+            <input type="text" id="address" name="address" placeholder="Address" required>
+            <input type="text" id="city" name="city" placeholder="City" required>
+            <input type="text" id="state" name="state" placeholder="State" required>
+
+            <button type="submit">Register</button>
+            <button type="button" id="edit-btn" class="edit-btn">Edit</button>
+        </form>
+    </div>
+
+    <script>
+        let customerId = null;
+
+        function previewPhoto() {
+            const file = document.getElementById("photo").files[0];
+            const preview = document.getElementById("photo-preview");
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        document.getElementById("customerForm").addEventListener("submit", async function(event) {
+            event.preventDefault();
+            const formData = new FormData(this);
+
+            const response = await fetch("/customer-register", {
+                method: "POST",
+                body: formData
+            });
+
+            const result = await response.json();
+            alert(result.message);
+
+            if (result.customer) {
+                customerId = result.customer._id;
+                document.getElementById("name").value = result.customer.name;
+                document.getElementById("email").value = result.customer.email;
+                document.getElementById("phone").value = result.customer.phone;
+                document.getElementById("address").value = result.customer.address;
+                document.getElementById("city").value = result.customer.city;
+                document.getElementById("state").value = result.customer.state;
+                document.getElementById("photo-preview").src = result.customer.photo;
+
+                document.getElementById("edit-btn").style.display = "inline";
+            }
+        });
+
+        document.getElementById("edit-btn").addEventListener("click", async function() {
+            const formData = new FormData(document.getElementById("customerForm"));
+
+            const response = await fetch(`/customer-update/${customerId}`, {
+                method: "POST",
+                body: formData
+            });
+
+            const result = await response.json();
+            alert(result.message);
+        });
+
+        document.getElementById("logout-btn").addEventListener("click", async function() {
+            if (!customerId) {
+                alert("No customer found to delete.");
+                return;
+            }
+
+            const confirmDelete = confirm("Are you sure you want to logout and delete your data?");
+            if (!confirmDelete) return;
+
+            const response = await fetch(`/customer-delete/${customerId}`, {
+                method: "DELETE"
+            });
+
+            const result = await response.json();
+            alert(result.message);
+            
+            if (result.success) {
+                window.location.href = "/";  // Redirect to homepage
+            }
+        });
+    </script>
+
+</body>
+</html>
